@@ -1,0 +1,70 @@
+name: Deploy to Azure Static Web Apps
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    types: [opened, synchronize, reopened, closed]
+    branches: [main]
+
+permissions:
+  contents: read
+  pull-requests: write # lets the action comment the preview URL on PRs
+
+jobs:
+  check:
+    if: github.event_name == 'push' || github.event.action != 'closed'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Syntax-check JavaScript
+        run: |
+          set -e
+          # Front-end files are ES modules: check them with an .mjs extension.
+          for f in src/js/*.js; do cp "$f" "$RUNNER_TEMP/$(basename "$f" .js).mjs"; node --check "$RUNNER_TEMP/$(basename "$f" .js).mjs"; done
+          find api/src -name '*.js' -print0 | xargs -0 -n1 node --check
+      - name: Validate JSON config
+        run: node -e "JSON.parse(require('fs').readFileSync('src/staticwebapp.config.json','utf8'))"
+
+  deploy:
+    needs: check
+    if: github.event_name == 'push' || github.event.action != 'closed'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check for deployment token
+        id: token
+        env:
+          TOKEN: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN }}
+        run: |
+          if [ -n "$TOKEN" ]; then echo "present=true" >> "$GITHUB_OUTPUT"; else echo "::notice::AZURE_STATIC_WEB_APPS_API_TOKEN not set, skipping deploy"; fi
+      - name: Build and deploy
+        if: steps.token.outputs.present == 'true'
+        uses: Azure/static-web-apps-deploy@v1
+        with:
+          azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN }}
+          repo_token: ${{ secrets.GITHUB_TOKEN }}
+          action: upload
+          app_location: src
+          api_location: api
+          output_location: ''
+          skip_app_build: true
+
+  close_preview:
+    if: github.event_name == 'pull_request' && github.event.action == 'closed'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check for deployment token
+        id: token
+        env:
+          TOKEN: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN }}
+        run: if [ -n "$TOKEN" ]; then echo "present=true" >> "$GITHUB_OUTPUT"; fi
+      - name: Remove PR preview environment
+        if: steps.token.outputs.present == 'true'
+        uses: Azure/static-web-apps-deploy@v1
+        with:
+          azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN }}
+          action: close

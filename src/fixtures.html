@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FPL fixture difficulty ticker | Fantasy Prem Lab</title>
+  <meta name="description" content="Fantasy Premier League fixture difficulty ticker: every team's upcoming opponents, sorted from easiest to hardest run, including double and blank gameweeks.">
+  <link rel="canonical" href="https://fantasypremlab.co.uk/fixtures.html">
+  <meta property="og:title" content="FPL fixture difficulty ticker | Fantasy Prem Lab">
+  <meta property="og:description" content="Fantasy Premier League fixture difficulty ticker: every team's upcoming opponents, sorted from easiest to hardest run, including double and blank gameweeks.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://fantasypremlab.co.uk/fixtures.html">
+  <meta property="og:site_name" content="Fantasy Prem Lab">
+  <meta name="twitter:card" content="summary">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/styles.css">
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2413812001976406" crossorigin="anonymous"></script>
+  <script type="module" src="/js/fixtures.js"></script>
+</head>
+<body>
+<header class="site-header"><nav class="nav" aria-label="Main">
+  <a class="brand" href="/index.html"><span class="brand-mark">FP</span>Fantasy Prem Lab</a>
+  <ul class="nav-links">
+    <li><a href="/index.html">Dashboard</a></li>
+    <li><a href="/planner.html">Transfer Planner</a></li>
+    <li><a href="/players.html">Players</a></li>
+    <li><a href="/fixtures.html">Fixtures</a></li>
+    <li><a href="/team.html">My Team</a></li>
+    <li><a href="/architecture.html">How it's built</a></li>
+  </ul>
+</nav></header>
+
+<main>
+  <h1>Fixture difficulty ticker</h1>
+  <p class="muted">Teams sorted by their average fixture difficulty (1 = easiest, 5 = hardest) over the selected run. Blank gameweeks count as hard, double gameweeks as a bonus.</p>
+
+  <div class="filters">
+    <label class="field">Gameweeks ahead
+      <select id="span"><option>3</option><option>4</option><option selected>6</option><option>8</option><option>10</option></select>
+    </label>
+    <label class="field">Sort by
+      <select id="sort"><option value="ease">Easiest run</option><option value="name">Team name</option></select>
+    </label>
+    <div class="legend" aria-label="Difficulty key">Key:
+      <span class="fdr fdr-1">1</span><span class="fdr fdr-2">2</span><span class="fdr fdr-3">3</span><span class="fdr fdr-4">4</span><span class="fdr fdr-5">5</span>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table class="ticker" id="ticker"><tbody><tr><td class="loading">Loading fixtures…</td></tr></tbody></table>
+  </div>
+
+  <div class="ad-slot" data-ad-slot="">Advertisement</div>
+</main>
+
+<footer class="site-footer"><div class="inner">
+  <span>© <span id="year"></span> Fantasy Prem Lab. Independent fan site, not affiliated with the Premier League or Fantasy Premier League.</span>
+  <span><a href="/privacy.html">Privacy &amp; cookies</a> · <a href="/architecture.html">How it's built</a></span>
+</div></footer>
+</body>
+</html>

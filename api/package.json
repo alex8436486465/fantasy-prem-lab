@@ -1,0 +1,13 @@
+{
+  "name": "fantasy-prem-lab-api",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Azure Functions API for Fantasy Prem Lab: cached, allowlisted proxy to the FPL API",
+  "main": "src/functions/*.js",
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@azure/functions": "^4.5.0"
+  }
+}

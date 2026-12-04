@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FPL Tools – Gameweek Dashboard, Captain Picks &amp; Price Changes | Fantasy Prem Lab</title>
+  <meta name="description" content="Free Fantasy Premier League tools: live gameweek dashboard, deadline countdown, player stats, fixture difficulty ticker, captain picks and team analysis.">
+  <meta property="og:title" content="Fantasy Prem Lab – FPL stats and tools">
+  <meta property="og:description" content="Deadline countdown, form players, price changes, fixture ticker and captain picks.">
+  <meta property="og:type" content="website">
+  <link rel="canonical" href="https://fantasypremlab.co.uk/">
+  <meta property="og:url" content="https://fantasypremlab.co.uk/">
+  <meta property="og:site_name" content="Fantasy Prem Lab">
+  <meta name="twitter:card" content="summary">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/styles.css">
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2413812001976406" crossorigin="anonymous"></script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "Fantasy Prem Lab",
+    "url": "https://fantasypremlab.co.uk/",
+    "description": "Free Fantasy Premier League tools: transfer planner, captain picks, player stats, fixture difficulty and team analysis."
+  }
+  </script>
+  <script type="module" src="/js/home.js"></script>
+</head>
+<body>
+<header class="site-header"><nav class="nav" aria-label="Main">
+  <a class="brand" href="/index.html"><span class="brand-mark">FP</span>Fantasy Prem Lab</a>
+  <ul class="nav-links">
+    <li><a href="/index.html">Dashboard</a></li>
+    <li><a href="/planner.html">Transfer Planner</a></li>
+    <li><a href="/players.html">Players</a></li>
+    <li><a href="/fixtures.html">Fixtures</a></li>
+    <li><a href="/team.html">My Team</a></li>
+    <li><a href="/architecture.html">How it's built</a></li>
+  </ul>
+</nav></header>
+
+<main>
+  <section class="hero">
+    <div class="hero-copy card">
+      <h1 id="gw-title">Gameweek dashboard</h1>
+      <p>Everything you need before the deadline: who's in form, who's rising in price, who the crowd is buying, and who to captain.</p>
+      <div id="deadline-label" class="muted small">Loading next deadline…</div>
+      <div class="countdown" id="countdown" aria-live="polite"></div>
+    </div>
+    <div class="card grid grid-4" id="gw-stats" style="grid-template-columns:1fr 1fr">
+      <div class="skeleton"></div><div class="skeleton"></div>
+    </div>
+  </section>
+
+  <section class="section card planner-promo">
+    <div>
+      <h2>Plan your next five gameweeks</h2>
+      <p class="muted" style="margin:0">Load your team into the free FPL transfer planner: test transfers, track free transfers and hits, and see projected points before you commit.</p>
+    </div>
+    <a class="btn" href="/planner.html" style="text-decoration:none;white-space:nowrap">Open transfer planner</a>
+  </section>
+
+  <section class="section grid grid-2">
+    <div class="card">
+      <h2>Captain shortlist <span class="muted small">next GW</span></h2>
+      <p class="muted small">Expected points adjusted for fixture difficulty, available players only.</p>
+      <ol class="rank-list" id="captains"></ol>
+    </div>
+    <div class="card">
+      <h2>In form <span class="muted small">pts / game, last 30 days</span></h2>
+      <ol class="rank-list" id="form"></ol>
+    </div>
+  </section>
+
+  <div class="ad-slot" data-ad-slot="">Advertisement</div>
+
+  <section class="section grid grid-2">
+    <div class="card">
+      <h2>Most bought this GW</h2>
+      <ol class="rank-list" id="transfers-in"></ol>
+    </div>
+    <div class="card">
+      <h2>Price changes this GW</h2>
+      <ol class="rank-list" id="prices"></ol>
+    </div>
+    <div class="card">
+      <h2>Best value <span class="muted small">points per £m, 450+ mins</span></h2>
+      <ol class="rank-list" id="value"></ol>
+    </div>
+    <div class="card">
+      <h2>Differentials <span class="muted small">&lt;5% owned, form 5+</span></h2>
+      <ol class="rank-list" id="diffs"></ol>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer"><div class="inner">
+  <span>© <span id="year"></span> Fantasy Prem Lab. Independent fan site, not affiliated with the Premier League or Fantasy Premier League.</span>
+  <span><a href="/privacy.html">Privacy &amp; cookies</a> · <a href="/architecture.html">How it's built</a></span>
+</div></footer>
+</body>
+</html>

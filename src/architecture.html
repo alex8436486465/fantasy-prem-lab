@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How Fantasy Prem Lab is built – architecture and live network diagnostics</title>
+  <meta name="description" content="The architecture behind Fantasy Prem Lab: Azure Static Web Apps, a serverless caching proxy, DNS, TLS, HTTP caching, security headers and live network diagnostics.">
+  <link rel="canonical" href="https://fantasypremlab.co.uk/architecture.html">
+  <meta property="og:title" content="How Fantasy Prem Lab is built – architecture and live network diagnostics">
+  <meta property="og:description" content="The architecture behind Fantasy Prem Lab: Azure Static Web Apps, a serverless caching proxy, DNS, TLS, HTTP caching, security headers and live network diagnostics.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://fantasypremlab.co.uk/architecture.html">
+  <meta property="og:site_name" content="Fantasy Prem Lab">
+  <meta name="twitter:card" content="summary">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/styles.css">
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2413812001976406" crossorigin="anonymous"></script>
+  <script type="module" src="/js/architecture.js"></script>
+</head>
+<body>
+<header class="site-header"><nav class="nav" aria-label="Main">
+  <a class="brand" href="/index.html"><span class="brand-mark">FP</span>Fantasy Prem Lab</a>
+  <ul class="nav-links">
+    <li><a href="/index.html">Dashboard</a></li>
+    <li><a href="/planner.html">Transfer Planner</a></li>
+    <li><a href="/players.html">Players</a></li>
+    <li><a href="/fixtures.html">Fixtures</a></li>
+    <li><a href="/team.html">My Team</a></li>
+    <li><a href="/architecture.html">How it's built</a></li>
+  </ul>
+</nav></header>
+
+<main>
+  <h1>How it's built</h1>
+  <p class="muted prose">Fantasy Prem Lab is a portfolio project. It runs entirely on Azure's free tier and is built with plain HTML, CSS and JavaScript, plus a small serverless API. This page explains the design and runs live network tests from your browser.</p>
+
+  <section class="card section diagram" aria-label="Architecture diagram">
+    <h2>Request path</h2>
+    <svg viewBox="0 0 1000 300" role="img" aria-label="Browser to DNS, then Azure edge, then serverless API, then the FPL API. GitHub Actions deploys to Azure.">
+      <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9aa7c0"/></marker></defs>
+      <g class="node"><rect x="10" y="110" width="150" height="80" rx="10"/><text x="85" y="145" text-anchor="middle">Your browser</text><text class="sub" x="85" y="165" text-anchor="middle">ES modules, sessionStorage</text></g>
+      <g class="node"><rect x="215" y="10" width="160" height="70" rx="10"/><text x="295" y="40" text-anchor="middle">DNS</text><text class="sub" x="295" y="60" text-anchor="middle">CNAME → *.azurestaticapps.net</text></g>
+      <g class="node hl"><rect x="230" y="110" width="200" height="80" rx="10"/><text x="330" y="138" text-anchor="middle">Azure Static Web Apps edge</text><text class="sub" x="330" y="158" text-anchor="middle">TLS 1.2+, HTTP/2, Brotli/gzip</text><text class="sub" x="330" y="174" text-anchor="middle">security headers, routing</text></g>
+      <g class="node hl"><rect x="500" y="110" width="200" height="80" rx="10"/><text x="600" y="138" text-anchor="middle">Serverless API /api/*</text><text class="sub" x="600" y="158" text-anchor="middle">allowlist, TTL cache,</text><text class="sub" x="600" y="174" text-anchor="middle">request coalescing, timeouts</text></g>
+      <g class="node"><rect x="770" y="110" width="220" height="80" rx="10"/><text x="880" y="145" text-anchor="middle">fantasy.premierleague.com</text><text class="sub" x="880" y="165" text-anchor="middle">public JSON API (no CORS)</text></g>
+      <g class="node"><rect x="230" y="230" width="200" height="60" rx="10"/><text x="330" y="256" text-anchor="middle">GitHub Actions</text><text class="sub" x="330" y="274" text-anchor="middle">CI/CD on every push</text></g>
+      <path class="edge" d="M110,110 C110,60 160,45 213,45"/><text class="edge-label" x="120" y="70">1. resolve</text>
+      <path class="edge" d="M160,150 L228,150"/><text class="edge-label" x="168" y="142">2. HTTPS</text>
+      <path class="edge" d="M430,150 L498,150"/><text class="edge-label" x="440" y="142">3. /api</text>
+      <path class="edge" d="M700,150 L768,150"/><text class="edge-label" x="705" y="142">4. on miss</text>
+      <path class="edge" d="M330,230 L330,192"/><text class="edge-label" x="338" y="218">deploy</text>
+    </svg>
+  </section>
+
+  <section class="section grid grid-2">
+    <div class="card prose">
+      <h2>Networking decisions</h2>
+      <ul>
+        <li><b>Why a proxy?</b> The FPL API sends no CORS headers, so a browser on another origin can't read it. The API runs on the same origin as the site, so no CORS is needed at all.</li>
+        <li><b>SSRF protection.</b> The proxy forwards only an allowlist of path patterns, and rebuilds query strings from known keys. It can't be used as an open relay.</li>
+        <li><b>Caching in layers.</b> Each endpoint has its own TTL in the function's memory cache, <code>Cache-Control</code> with <code>stale-while-revalidate</code> in the browser, and <code>sessionStorage</code> in the app.</li>
+        <li><b>Request coalescing.</b> If 50 visitors miss the cache at the same moment, only one upstream request is made.</li>
+        <li><b>Graceful failure.</b> Upstream calls time out after 8 s. If FPL is down, the last good copy is served (<code>X-Cache: STALE</code>).</li>
+        <li><b>Payload diet.</b> The 1.8 MB bootstrap response is cut to only the fields the site uses before it's cached and compressed.</li>
+        <li><b>Observability.</b> Responses carry <code>X-Cache</code> and <code>Server-Timing</code> headers, which the tests below read.</li>
+      </ul>
+    </div>
+    <div class="card prose">
+      <h2>Platform &amp; security</h2>
+      <ul>
+        <li><b>Hosting:</b> Azure Static Web Apps (Free): global static delivery, managed Azure Functions, free managed TLS certificates.</li>
+        <li><b>DNS:</b> <code>www</code> is a CNAME to the app's default hostname. The apex domain is validated with a TXT record and pointed using ALIAS/ANAME (or Azure DNS).</li>
+        <li><b>Transport:</b> HTTPS only, with HSTS. The edge negotiates HTTP/2 and compresses responses.</li>
+        <li><b>Headers:</b> Content-Security-Policy, X-Content-Type-Options, Referrer-Policy, Permissions-Policy and frame-ancestors are set globally in <code>staticwebapp.config.json</code>.</li>
+        <li><b>Infrastructure as code:</b> Bicep template. CI/CD: GitHub Actions.</li>
+        <li><b>No framework, no build step:</b> about 30 KB of first-party JS.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>Live network diagnostics</h2>
+    <p class="muted">These tests run from your browser right now.</p>
+    <p><button class="btn" id="run">Run tests</button></p>
+    <div class="grid grid-2">
+      <div class="card"><h3>This page load</h3><dl class="kv" id="nav-timing"><dt>Status</dt><dd>Waiting…</dd></dl></div>
+      <div class="card"><h3>Round-trip time to API (5 pings)</h3><dl class="kv" id="rtt"><dt>Status</dt><dd>Press “Run tests”</dd></dl></div>
+      <div class="card"><h3>Proxy cache behaviour</h3><dl class="kv" id="cache"><dt>Status</dt><dd>Press “Run tests”</dd></dl></div>
+      <div class="card"><h3>API instance &amp; upstream</h3><dl class="kv" id="health"><dt>Status</dt><dd>Press “Run tests”</dd></dl></div>
+      <div class="card" style="grid-column:1/-1"><h3>Security response headers</h3><dl class="kv" id="headers"><dt>Status</dt><dd>Press “Run tests”</dd></dl></div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer"><div class="inner">
+  <span>© <span id="year"></span> Fantasy Prem Lab. Independent fan site, not affiliated with the Premier League or Fantasy Premier League.</span>
+  <span><a href="/privacy.html">Privacy &amp; cookies</a> · <a href="/architecture.html">How it's built</a></span>
+</div></footer>
+</body>
+</html>

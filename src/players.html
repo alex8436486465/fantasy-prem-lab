@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FPL player stats – price, form, xG, xA | Fantasy Prem Lab</title>
+  <meta name="description" content="Sort and filter every Fantasy Premier League player by price, points, form, ownership, expected goals and expected assists.">
+  <link rel="canonical" href="https://fantasypremlab.co.uk/players.html">
+  <meta property="og:title" content="FPL player stats – price, form, xG, xA | Fantasy Prem Lab">
+  <meta property="og:description" content="Sort and filter every Fantasy Premier League player by price, points, form, ownership, expected goals and expected assists.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://fantasypremlab.co.uk/players.html">
+  <meta property="og:site_name" content="Fantasy Prem Lab">
+  <meta name="twitter:card" content="summary">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/styles.css">
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2413812001976406" crossorigin="anonymous"></script>
+  <script type="module" src="/js/players.js"></script>
+</head>
+<body>
+<header class="site-header"><nav class="nav" aria-label="Main">
+  <a class="brand" href="/index.html"><span class="brand-mark">FP</span>Fantasy Prem Lab</a>
+  <ul class="nav-links">
+    <li><a href="/index.html">Dashboard</a></li>
+    <li><a href="/planner.html">Transfer Planner</a></li>
+    <li><a href="/players.html">Players</a></li>
+    <li><a href="/fixtures.html">Fixtures</a></li>
+    <li><a href="/team.html">My Team</a></li>
+    <li><a href="/architecture.html">How it's built</a></li>
+  </ul>
+</nav></header>
+
+<main>
+  <h1>Player explorer</h1>
+  <p class="muted">Click a column to sort. Click a player for recent scores and upcoming fixtures.</p>
+
+  <form class="filters" id="filters" onsubmit="return false">
+    <label class="field">Search<input type="search" id="q" placeholder="e.g. Salah" autocomplete="off"></label>
+    <label class="field">Position<select id="pos"><option value="">All</option></select></label>
+    <label class="field">Team<select id="team"><option value="">All</option></select></label>
+    <label class="field">Max price<select id="price"><option value="">Any</option></select></label>
+    <label class="field">Min minutes<input type="number" id="mins" min="0" step="90" value="0" style="min-width:90px"></label>
+    <button class="btn secondary" type="reset">Reset</button>
+  </form>
+
+  <div class="table-wrap">
+    <table id="players">
+      <thead><tr>
+        <th>Player</th><th>Team</th><th>Pos</th>
+        <th class="num sortable" data-key="price">Price</th>
+        <th class="num sortable" data-key="total_points" aria-sort="descending">Pts</th>
+        <th class="num sortable" data-key="formN">Form</th>
+        <th class="num sortable" data-key="ppg">PPG</th>
+        <th class="num sortable" data-key="sel">Sel %</th>
+        <th class="num sortable" data-key="minutes">Mins</th>
+        <th class="num sortable" data-key="xg">xG</th>
+        <th class="num sortable" data-key="xa">xA</th>
+        <th class="num sortable" data-key="valuePts">Pts/£m</th>
+        <th class="num sortable" data-key="epNext">xPts next</th>
+      </tr></thead>
+      <tbody><tr><td colspan="13" class="loading">Loading players…</td></tr></tbody>
+    </table>
+  </div>
+  <p class="muted small" id="count"></p>
+  <button class="btn secondary" id="more" hidden>Show more</button>
+
+  <div class="ad-slot" data-ad-slot="">Advertisement</div>
+
+  <dialog id="detail" aria-labelledby="detail-title">
+    <form method="dialog"><button class="btn secondary dialog-close" aria-label="Close">✕</button></form>
+    <div id="detail-body"></div>
+  </dialog>
+</main>
+
+<footer class="site-footer"><div class="inner">
+  <span>© <span id="year"></span> Fantasy Prem Lab. Independent fan site, not affiliated with the Premier League or Fantasy Premier League.</span>
+  <span><a href="/privacy.html">Privacy &amp; cookies</a> · <a href="/architecture.html">How it's built</a></span>
+</div></footer>
+</body>
+</html>

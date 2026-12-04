@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FPL Transfer Planner – plan your next 5 gameweeks | Fantasy Prem Lab</title>
+  <meta name="description" content="Free FPL transfer planner. Load your Fantasy Premier League team, plan transfers for the next 5 gameweeks, track free transfers, hits and budget, and see projected points.">
+  <link rel="canonical" href="https://fantasypremlab.co.uk/planner.html">
+  <meta property="og:title" content="FPL Transfer Planner – Fantasy Prem Lab">
+  <meta property="og:description" content="Plan your FPL transfers for the next 5 gameweeks with fixtures, budget, free transfers and projected points.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://fantasypremlab.co.uk/planner.html">
+  <meta property="og:site_name" content="Fantasy Prem Lab">
+  <meta name="twitter:card" content="summary">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/styles.css">
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2413812001976406" crossorigin="anonymous"></script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "FPL Transfer Planner",
+    "url": "https://fantasypremlab.co.uk/planner.html",
+    "applicationCategory": "SportsApplication",
+    "operatingSystem": "Any",
+    "description": "Plan Fantasy Premier League transfers for the next five gameweeks, with free transfers, hits, budget, fixture difficulty and projected points.",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "GBP" },
+    "isPartOf": { "@type": "WebSite", "name": "Fantasy Prem Lab", "url": "https://fantasypremlab.co.uk/" }
+  }
+  </script>
+  <script type="module" src="/js/planner.js"></script>
+</head>
+<body>
+<header class="site-header"><nav class="nav" aria-label="Main">
+  <a class="brand" href="/index.html"><span class="brand-mark">FP</span>Fantasy Prem Lab</a>
+  <ul class="nav-links">
+    <li><a href="/index.html">Dashboard</a></li>
+    <li><a href="/planner.html">Transfer Planner</a></li>
+    <li><a href="/players.html">Players</a></li>
+    <li><a href="/fixtures.html">Fixtures</a></li>
+    <li><a href="/team.html">My Team</a></li>
+    <li><a href="/architecture.html">How it's built</a></li>
+  </ul>
+</nav></header>
+
+<main>
+  <h1>FPL transfer planner</h1>
+  <p class="muted prose">Load your team, then plan transfers for each of the next five gameweeks. The planner keeps track of your budget, free transfers, points hits and the three-per-club rule, and projects each gameweek's points from form and fixtures.</p>
+
+  <form class="filters" id="lookup">
+    <label class="field">FPL team ID
+      <input id="entry" inputmode="numeric" pattern="\d{1,10}" required placeholder="e.g. 1234567">
+    </label>
+    <button class="btn" type="submit">Load team</button>
+  </form>
+  <p class="muted small">Find your ID on the FPL site: open <b>Points</b>, and it's the number in the address bar after <code>/entry/</code>. Your plan is saved in this browser only.</p>
+
+  <div id="planner"></div>
+
+  <div class="ad-slot" data-ad-slot="">Advertisement</div>
+
+  <section class="section prose" id="about-planner">
+    <h2>How to use the transfer planner</h2>
+    <ol>
+      <li><b>Load your team</b> with your FPL team ID. The planner starts from the squad you picked for the latest gameweek, your money in the bank and an estimate of your free transfers.</li>
+      <li><b>Pick a gameweek</b> from the tabs. Changes in one gameweek carry forward to every later one.</li>
+      <li><b>Click "Transfer out"</b> on a player. You'll see every affordable replacement in the same position, ranked by projected points over the rest of the plan.</li>
+      <li><b>Check the numbers.</b> Each gameweek shows your bank, free transfers, hit cost and projected points after hits, so you can see whether a -4 is worth it.</li>
+      <li><b>Share your plan</b> with the share link, or come back later. It's saved automatically.</li>
+    </ol>
+
+    <h2>Frequently asked questions</h2>
+    <h3>How are projected points calculated?</h3>
+    <p>Each player's points per game is blended with their recent form, then scaled by fixture difficulty. Double gameweeks count twice and blank gameweeks count as zero. Injured or suspended players are discounted using the official chance-of-playing figure. It's a guide, not a guarantee.</p>
+    <h3>How many free transfers do I have?</h3>
+    <p>You get one free transfer each gameweek, and unused ones roll over up to a maximum of five. Extra transfers cost 4 points each. The planner estimates your current total from your transfer history. If it's wrong, adjust it with the + and − buttons.</p>
+    <h3>How are selling prices worked out?</h3>
+    <p>When a player's price rises after you buy them, you keep £0.1m for every £0.2m rise. For example, a player you bought at £5.0m who rises to £5.4m sells for £5.2m. If their price falls, you lose the full drop. The planner reads what you paid from your public transfer history, so your budget matches what you can actually spend. Players bought inside the plan sell for what you paid for them.</p>
+    <h3>Does this make transfers on my real team?</h3>
+    <p>No. The planner is a sandbox. Nothing changes in your FPL account, so make your final transfers on the official site.</p>
+  </section>
+
+  <dialog id="pick" aria-labelledby="pick-title">
+    <form method="dialog"><button class="btn secondary dialog-close" aria-label="Close">✕</button></form>
+    <h2 id="pick-title">Choose a replacement</h2>
+    <p class="muted small" id="pick-sub"></p>
+    <div class="filters">
+      <label class="field">Search<input type="search" id="pick-q" autocomplete="off" placeholder="Player name"></label>
+      <label class="field">Sort by
+        <select id="pick-sort"><option value="proj">Projected points</option><option value="form">Form</option><option value="price">Price</option><option value="sel">Ownership</option></select>
+      </label>
+    </div>
+    <div class="table-wrap" style="max-height:55vh;overflow:auto"><table>
+      <thead><tr><th>Player</th><th>Team</th><th class="num">Price</th><th class="num">Form</th><th class="num">Proj.</th><th>Next fixtures</th></tr></thead>
+      <tbody id="pick-list"></tbody>
+    </table></div>
+  </dialog>
+</main>
+
+<footer class="site-footer"><div class="inner">
+  <span>© <span id="year"></span> Fantasy Prem Lab. Independent fan site, not affiliated with the Premier League or Fantasy Premier League.</span>
+  <span><a href="/privacy.html">Privacy &amp; cookies</a> · <a href="/architecture.html">How it's built</a></span>
+</div></footer>
+</body>
+</html>

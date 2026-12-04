@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Analyse your FPL team – rank history and picks | Fantasy Prem Lab</title>
+  <meta name="description" content="Enter your Fantasy Premier League team ID to see your squad, captain, rank history, chips used and season stats.">
+  <link rel="canonical" href="https://fantasypremlab.co.uk/team.html">
+  <meta property="og:title" content="Analyse your FPL team – rank history and picks | Fantasy Prem Lab">
+  <meta property="og:description" content="Enter your Fantasy Premier League team ID to see your squad, captain, rank history, chips used and season stats.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://fantasypremlab.co.uk/team.html">
+  <meta property="og:site_name" content="Fantasy Prem Lab">
+  <meta name="twitter:card" content="summary">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/styles.css">
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2413812001976406" crossorigin="anonymous"></script>
+  <script type="module" src="/js/team.js"></script>
+</head>
+<body>
+<header class="site-header"><nav class="nav" aria-label="Main">
+  <a class="brand" href="/index.html"><span class="brand-mark">FP</span>Fantasy Prem Lab</a>
+  <ul class="nav-links">
+    <li><a href="/index.html">Dashboard</a></li>
+    <li><a href="/planner.html">Transfer Planner</a></li>
+    <li><a href="/players.html">Players</a></li>
+    <li><a href="/fixtures.html">Fixtures</a></li>
+    <li><a href="/team.html">My Team</a></li>
+    <li><a href="/architecture.html">How it's built</a></li>
+  </ul>
+</nav></header>
+
+<main>
+  <h1>My team</h1>
+  <form class="filters" id="lookup">
+    <label class="field">FPL team ID
+      <input id="entry" inputmode="numeric" pattern="\d{1,10}" required placeholder="e.g. 1234567">
+    </label>
+    <button class="btn" type="submit">Analyse</button>
+  </form>
+  <p class="muted small">Find your ID on the FPL site: open <b>Points</b>, and it's the number in the address bar after <code>/entry/</code>. It's saved in this browser only.</p>
+
+  <div id="out"></div>
+  <div class="ad-slot" data-ad-slot="">Advertisement</div>
+</main>
+
+<footer class="site-footer"><div class="inner">
+  <span>© <span id="year"></span> Fantasy Prem Lab. Independent fan site, not affiliated with the Premier League or Fantasy Premier League.</span>
+  <span><a href="/privacy.html">Privacy &amp; cookies</a> · <a href="/architecture.html">How it's built</a></span>
+</div></footer>
+</body>
+</html>
