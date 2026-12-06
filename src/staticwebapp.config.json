@@ -3,13 +3,172 @@
     "apiRuntime": "node:20"
   },
   "routes": [
-    { "route": "/api/*", "methods": ["GET", "HEAD"] },
-    { "route": "/css/*", "headers": { "Cache-Control": "public, max-age=86400" } },
-    { "route": "/js/*", "headers": { "Cache-Control": "public, max-age=3600" } },
-    { "route": "/favicon.svg", "headers": { "Cache-Control": "public, max-age=604800" } }
+    {
+      "route": "/api/*",
+      "methods": [
+        "GET",
+        "HEAD"
+      ]
+    },
+    {
+      "route": "/css/*",
+      "headers": {
+        "Cache-Control": "public, max-age=86400"
+      }
+    },
+    {
+      "route": "/js/*",
+      "headers": {
+        "Cache-Control": "public, max-age=3600"
+      }
+    },
+    {
+      "route": "/favicon.svg",
+      "headers": {
+        "Cache-Control": "public, max-age=604800"
+      }
+    },
+    {
+      "route": "/about",
+      "rewrite": "/about.html"
+    },
+    {
+      "route": "/about.html",
+      "redirect": "/about",
+      "statusCode": 301
+    },
+    {
+      "route": "/architecture",
+      "rewrite": "/architecture.html"
+    },
+    {
+      "route": "/architecture.html",
+      "redirect": "/architecture",
+      "statusCode": 301
+    },
+    {
+      "route": "/contact",
+      "rewrite": "/contact.html"
+    },
+    {
+      "route": "/contact.html",
+      "redirect": "/contact",
+      "statusCode": 301
+    },
+    {
+      "route": "/fixtures",
+      "rewrite": "/fixtures.html"
+    },
+    {
+      "route": "/fixtures.html",
+      "redirect": "/fixtures",
+      "statusCode": 301
+    },
+    {
+      "route": "/guides/fixture-difficulty-explained",
+      "rewrite": "/guides/fixture-difficulty-explained.html"
+    },
+    {
+      "route": "/guides/fixture-difficulty-explained.html",
+      "redirect": "/guides/fixture-difficulty-explained",
+      "statusCode": 301
+    },
+    {
+      "route": "/guides/fpl-beginners-guide",
+      "rewrite": "/guides/fpl-beginners-guide.html"
+    },
+    {
+      "route": "/guides/fpl-beginners-guide.html",
+      "redirect": "/guides/fpl-beginners-guide",
+      "statusCode": 301
+    },
+    {
+      "route": "/guides/fpl-chip-strategy",
+      "rewrite": "/guides/fpl-chip-strategy.html"
+    },
+    {
+      "route": "/guides/fpl-chip-strategy.html",
+      "redirect": "/guides/fpl-chip-strategy",
+      "statusCode": 301
+    },
+    {
+      "route": "/guides/how-fpl-selling-prices-work",
+      "rewrite": "/guides/how-fpl-selling-prices-work.html"
+    },
+    {
+      "route": "/guides/how-fpl-selling-prices-work.html",
+      "redirect": "/guides/how-fpl-selling-prices-work",
+      "statusCode": 301
+    },
+    {
+      "route": "/guides/how-to-pick-an-fpl-captain",
+      "rewrite": "/guides/how-to-pick-an-fpl-captain.html"
+    },
+    {
+      "route": "/guides/how-to-pick-an-fpl-captain.html",
+      "redirect": "/guides/how-to-pick-an-fpl-captain",
+      "statusCode": 301
+    },
+    {
+      "route": "/guides/index.html",
+      "redirect": "/guides/",
+      "statusCode": 301
+    },
+    {
+      "route": "/guides/when-to-take-a-points-hit",
+      "rewrite": "/guides/when-to-take-a-points-hit.html"
+    },
+    {
+      "route": "/guides/when-to-take-a-points-hit.html",
+      "redirect": "/guides/when-to-take-a-points-hit",
+      "statusCode": 301
+    },
+    {
+      "route": "/index.html",
+      "redirect": "/",
+      "statusCode": 301
+    },
+    {
+      "route": "/planner",
+      "rewrite": "/planner.html"
+    },
+    {
+      "route": "/planner.html",
+      "redirect": "/planner",
+      "statusCode": 301
+    },
+    {
+      "route": "/players",
+      "rewrite": "/players.html"
+    },
+    {
+      "route": "/players.html",
+      "redirect": "/players",
+      "statusCode": 301
+    },
+    {
+      "route": "/privacy",
+      "rewrite": "/privacy.html"
+    },
+    {
+      "route": "/privacy.html",
+      "redirect": "/privacy",
+      "statusCode": 301
+    },
+    {
+      "route": "/team",
+      "rewrite": "/team.html"
+    },
+    {
+      "route": "/team.html",
+      "redirect": "/team",
+      "statusCode": 301
+    }
   ],
   "responseOverrides": {
-    "404": { "rewrite": "/404.html" }
+    "404": {
+      "rewrite": "/404.html"
+    }
   },
   "globalHeaders": {
     "Strict-Transport-Security": "max-age=31536000; includeSubDomains",

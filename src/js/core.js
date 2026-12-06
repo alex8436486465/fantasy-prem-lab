@@ -118,9 +118,13 @@ export function initAds() {
 
 // ---------- page chrome ----------
 function markActiveNav() {
-  const here = location.pathname.replace(/\/$/, '/index.html');
+  // Pages are served at clean URLs (/planner), but old .html links still redirect.
+  const norm = (p) => p.replace(/\.html$/, '').replace(/\/index$/, '/');
+  const here = norm(location.pathname);
   document.querySelectorAll('.nav-links a').forEach((a) => {
-    if (new URL(a.href).pathname === here) a.setAttribute('aria-current', 'page');
+    const target = norm(new URL(a.href).pathname);
+    // A guide article highlights the Guides tab.
+    if (target === here || (target === '/guides/' && here.startsWith('/guides/'))) a.setAttribute('aria-current', 'page');
   });
   const y = document.getElementById('year');
   if (y) y.textContent = new Date().getFullYear();

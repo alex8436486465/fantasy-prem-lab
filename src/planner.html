@@ -5,13 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>FPL Transfer Planner – plan your next 5 gameweeks | Fantasy Prem Lab</title>
   <meta name="description" content="Free FPL transfer planner. Load your Fantasy Premier League team, plan transfers for the next 5 gameweeks, track free transfers, hits and budget, and see projected points.">
-  <link rel="canonical" href="https://fantasypremlab.co.uk/planner.html">
+  <link rel="canonical" href="https://fantasypremlab.co.uk/planner">
   <meta property="og:title" content="FPL Transfer Planner – Fantasy Prem Lab">
   <meta property="og:description" content="Plan your FPL transfers for the next 5 gameweeks with fixtures, budget, free transfers and projected points.">
   <meta property="og:type" content="website">
-  <meta property="og:url" content="https://fantasypremlab.co.uk/planner.html">
+  <meta property="og:url" content="https://fantasypremlab.co.uk/planner">
   <meta property="og:site_name" content="Fantasy Prem Lab">
-  <meta name="twitter:card" content="summary">
+  <meta property="og:image" content="https://fantasypremlab.co.uk/img/share.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Fantasy Prem Lab – free FPL tools and guides">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/css/styles.css">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2413812001976406" crossorigin="anonymous"></script>
@@ -20,7 +24,7 @@
     "@context": "https://schema.org",
     "@type": "WebApplication",
     "name": "FPL Transfer Planner",
-    "url": "https://fantasypremlab.co.uk/planner.html",
+    "url": "https://fantasypremlab.co.uk/planner",
     "applicationCategory": "SportsApplication",
     "operatingSystem": "Any",
     "description": "Plan Fantasy Premier League transfers for the next five gameweeks, with free transfers, hits, budget, fixture difficulty and projected points.",
@@ -28,19 +32,59 @@
     "isPartOf": { "@type": "WebSite", "name": "Fantasy Prem Lab", "url": "https://fantasypremlab.co.uk/" }
   }
   </script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "How are projected points calculated?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Each player's points per game is blended with their recent form, then scaled by fixture difficulty. Double gameweeks count twice and blank gameweeks count as zero. Injured or suspended players are discounted using the official chance-of-playing figure. It's a guide, not a guarantee."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How many free transfers do I have?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "You get one free transfer each gameweek, and unused ones roll over up to a maximum of five. Extra transfers cost 4 points each. The planner estimates your current total from your transfer history. If it's wrong, adjust it with the + and − buttons."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How are selling prices worked out?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "When a player's price rises after you buy them, you keep £0.1m for every £0.2m rise. For example, a player you bought at £5.0m who rises to £5.4m sells for £5.2m. If their price falls, you lose the full drop. The planner reads what you paid from your public transfer history, so your budget matches what you can actually spend. Players bought inside the plan sell for what you paid for them."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does this make transfers on my real team?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. The planner is a sandbox. Nothing changes in your FPL account, so make your final transfers on the official site."
+      }
+    }
+  ]
+}
+  </script>
   <script type="module" src="/js/planner.js"></script>
 </head>
 <body>
 <header class="site-header"><nav class="nav" aria-label="Main">
-  <a class="brand" href="/index.html"><span class="brand-mark">FP</span>Fantasy Prem Lab</a>
+  <a class="brand" href="/"><span class="brand-mark">FP</span>Fantasy Prem Lab</a>
   <ul class="nav-links">
-    <li><a href="/index.html">Dashboard</a></li>
-    <li><a href="/planner.html">Transfer Planner</a></li>
-    <li><a href="/players.html">Players</a></li>
-    <li><a href="/fixtures.html">Fixtures</a></li>
-    <li><a href="/team.html">My Team</a></li>
+    <li><a href="/">Dashboard</a></li>
+    <li><a href="/planner">Transfer Planner</a></li>
+    <li><a href="/players">Players</a></li>
+    <li><a href="/fixtures">Fixtures</a></li>
+    <li><a href="/team">My Team</a></li>
     <li><a href="/guides/">Guides</a></li>
-    <li><a href="/architecture.html">How it's built</a></li>
+    <li><a href="/architecture">How it's built</a></li>
   </ul>
 </nav></header>
 
@@ -100,7 +144,7 @@
 
 <footer class="site-footer"><div class="inner">
   <span>© <span id="year"></span> Fantasy Prem Lab. Independent fan site, not affiliated with the Premier League or Fantasy Premier League.</span>
-  <span><a href="/about.html">About</a> · <a href="/contact.html">Contact</a> · <a href="/guides/">Guides</a> · <a href="/privacy.html">Privacy &amp; cookies</a> · <a href="/architecture.html">How it's built</a></span>
+  <span><a href="/about">About</a> · <a href="/contact">Contact</a> · <a href="/guides/">Guides</a> · <a href="/privacy">Privacy &amp; cookies</a> · <a href="/architecture">How it's built</a></span>
 </div></footer>
 </body>
 </html>
