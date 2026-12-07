@@ -19,6 +19,7 @@ A Fantasy Premier League stats site and transfer planner. It runs entirely on Az
 | `fixtures.html` | Fixture difficulty ticker for 3–10 gameweeks, with blank and double gameweeks handled |
 | `team.html` | Enter an FPL team ID to see the squad, captain, live points, rank history chart, chips and hits |
 | `architecture.html` | Architecture diagram, design write-up and **live network diagnostics**: protocol, DNS, TLS, TTFB, API round-trip time, cache HIT/MISS, security headers |
+| `pros.html` | "See what the Pros are saying": latest posts from six big FPL creators on X. `bot/pros.mjs` (`pros-refresh.yml`, twice a day) refreshes `data/pros.json` through the X API, and the page reads it from GitHub. Needs X API credits |
 | `privacy.html` | Privacy and cookie policy (AdSense requires one) |
 
 ## Architecture
