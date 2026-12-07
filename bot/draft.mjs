@@ -49,15 +49,24 @@ const games = (team, ev) => fx.get(team)?.get(ev) || [];
 const opp = (g) => `${teams.get(g.opp).short_name} (${g.home ? 'H' : 'A'})`;
 const iso = (t) => new Date(t).toISOString();
 
-// Keep adding lines while the tweet still fits.
-function fit(head, lines, tail) {
+// Hashtags in priority order: general FPL tags, then the topic's own.
+const MIN_TAGS = 3, MAX_TAGS = 6;
+const hashtags = (...topic) => ['#FPL', `#GW${gw}`, ...topic, '#FPLCommunity', '#FantasyPL', '#PremierLeague'];
+
+// Keep adding lines while the tweet still fits (with at least MIN_TAGS hashtags),
+// then add more hashtags while there's room.
+function fit(head, lines, tail, tags = []) {
+  const build = (used, n) => [head, '', ...used, '', tail, ...(n ? ['', tags.slice(0, n).join(' ')] : [])].join('\n');
+  const minTags = Math.min(MIN_TAGS, tags.length);
   const used = [];
   for (const l of lines) {
-    const candidate = [head, '', ...used, l, '', tail].join('\n');
-    if (tweetLength(candidate) > 280) break;
+    if (tweetLength(build([...used, l], minTags)) > 280) break;
     used.push(l);
   }
-  return used.length ? [head, '', ...used, '', tail].join('\n') : null;
+  if (!used.length) return null;
+  let n = minTags;
+  while (n < Math.min(MAX_TAGS, tags.length) && tweetLength(build(used, n + 1)) <= 280) n++;
+  return build(used, n);
 }
 
 // ---- tweet builders ---------------------------------------------------------------
@@ -70,7 +79,7 @@ function fixtureRuns() {
     return { t, avg: avg + blanks * 0.5, first: games(t.id, gw)[0] };
   }).sort((a, b) => a.avg - b.avg).slice(0, 5);
   const lines = rows.map((r, i) => `${i + 1}. ${r.t.name} – avg ${r.avg.toFixed(1)}${r.first ? `, starting v ${opp(r.first)}` : ''}`);
-  return fit(`Kindest fixture runs, GW${gw}–${gw + 4} 🟢`, lines, `Full ticker: ${SITE}/fixtures #FPL`);
+  return fit(`Kindest fixture runs, GW${gw}–${gw + 4} 🟢`, lines, `Full ticker: ${SITE}/fixtures`, hashtags('#FPLFixtures'));
 }
 
 function priceRisers() {
@@ -78,7 +87,7 @@ function priceRisers() {
     .sort((a, b) => b.transfers_in_event - a.transfers_in_event).slice(0, 6);
   if (!up.length) return null;
   const lines = up.map((p) => `${p.web_name} (${teams.get(p.team).short_name}) £${(p.now_cost / 10).toFixed(1)}m ↑${(p.cost_change_event / 10).toFixed(1)}`);
-  return fit(`Price risers since the last deadline 📈`, lines, `You only keep half of a rise when you sell. Here's why: ${SITE}/guides/how-fpl-selling-prices-work`);
+  return fit(`Price risers since the last deadline 📈`, lines, `You only keep half of a rise when you sell. Here's why: ${SITE}/guides/how-fpl-selling-prices-work`, hashtags('#FPLPriceChanges'));
 }
 
 function injuryWatch() {
@@ -95,7 +104,7 @@ function injuryWatch() {
     if (note.length > 40) note = note.slice(0, 40).replace(/[\s,]+\S*$/, '');
     return `${p.web_name} (${teams.get(p.team).short_name}, ${Number(p.selected_by_percent).toFixed(0)}% owned): ${chance}${note && p.status !== 's' ? ` – ${note}` : ''}`;
   });
-  return fit(`GW${gw} injury watch 🩹 Most-owned players flagged by FPL:`, lines, `Check press conferences before the deadline. ${SITE}/players #FPL`);
+  return fit(`GW${gw} injury watch 🩹 Most-owned players flagged by FPL:`, lines, `Check press conferences before the deadline. ${SITE}/players`, hashtags('#FPLInjuries', '#TeamNews'));
 }
 
 function captainShortlist() {
@@ -107,7 +116,7 @@ function captainShortlist() {
   }).filter((s) => s.g.length).sort((a, b) => b.score - a.score).slice(0, 3);
   if (!scored.length) return null;
   const lines = scored.map((s, i) => `${i + 1}. ${s.p.web_name} v ${s.g.map(opp).join(' & ')}`);
-  return fit(`GW${gw} captain shortlist ⭐`, lines, `Form + points per game, adjusted for fixture difficulty. Check team news first! ${SITE} #FPL`);
+  return fit(`GW${gw} captain shortlist ⭐`, lines, `Form + points per game, adjusted for fixture difficulty. Check team news first! ${SITE}`, hashtags('#FPLCaptain'));
 }
 
 // ---- batches ----------------------------------------------------------------------

@@ -147,7 +147,7 @@ AdSense won't approve a `*.azurestaticapps.net` address, so buy a domain (about 
 
 ## Tweet bot (@FantasyPremLab)
 
-Two GitHub Actions workflows draft and post gameweek tweets from live FPL data. **Nothing is posted without your approval.**
+Two GitHub Actions workflows draft and post gameweek tweets from live FPL data. Each batch opens a pull request, and **it merges itself 1–2 hours before its first tweet is due unless you stop it**. Each tweet ends with three to six FPL hashtags (#FPL, #GWn, a topic tag, then #FPLCommunity, #FantasyPL and #PremierLeague, as many as fit).
 
 | When (before the deadline) | Tweet |
 |---|---|
@@ -157,8 +157,8 @@ Two GitHub Actions workflows draft and post gameweek tweets from live FPL data. 
 | ~5 hours | Captain shortlist |
 
 How it works:
-1. **`tweet-draft.yml`** runs every 3 hours. When a batch is due (4 days before the deadline for fixtures and prices, 30 hours before for injuries and captains, so those use fresh news), `bot/draft.mjs` writes `bot/queue/gwN-early.json` or `gwN-late.json` and opens a pull request that shows every tweet.
-2. **You approve by merging** the PR. Edit the text in the PR first if you like, or close it to skip that batch.
+1. **`tweet-draft.yml`** runs every hour. When a batch is due (4 days before the deadline for fixtures and prices, 30 hours before for injuries and captains, so those use fresh news), `bot/draft.mjs` writes `bot/queue/gwN-early.json` or `gwN-late.json` and opens a pull request that shows every tweet.
+2. **`bot/automerge.mjs`** (in the same workflow) merges each tweet PR 1–2 hours before its first tweet is due. To stop a batch, **close the PR** or add the **`hold` label**. Edit the text in the PR before then if you like, or merge it yourself sooner.
 3. **`tweet-post.yml`** runs every 30 minutes and on merge. `bot/post.mjs` posts each approved tweet once its `post_at` time arrives, at most two per run, and records the tweet ID back in the file. Tweets that weren't approved before the deadline are marked expired and never posted.
 
 Preview what the bot would write right now:
