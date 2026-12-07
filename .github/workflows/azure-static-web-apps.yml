@@ -3,11 +3,11 @@ name: Deploy to Azure Static Web Apps
 on:
   push:
     branches: [main]
-    paths-ignore: ['bot/**', 'branding/**']
+    paths-ignore: ['bot/**', 'branding/**', 'data/**']
   pull_request:
     types: [opened, synchronize, reopened, closed]
     branches: [main]
-    paths-ignore: ['bot/**', 'branding/**']
+    paths-ignore: ['bot/**', 'branding/**', 'data/**']
 
 permissions:
   contents: read

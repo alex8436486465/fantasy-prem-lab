@@ -1,0 +1,44 @@
+name: Refresh Pros page posts
+
+# Twice a day, fetch the latest posts from the creators on fantasypremlab.co.uk/pros
+# and commit data/pros.json. The page reads that file straight from GitHub.
+on:
+  schedule:
+    - cron: '40 6,18 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: tweet-post        # shares the X refresh token with the posting bot, so never run at the same time
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Fetch latest posts
+        env:
+          X_CLIENT_ID: ${{ secrets.X_CLIENT_ID }}
+          X_CLIENT_SECRET: ${{ secrets.X_CLIENT_SECRET }}
+          X_REFRESH_TOKEN: ${{ secrets.X_REFRESH_TOKEN }}
+          GH_TOKEN: ${{ secrets.GH_SECRETS_PAT }}
+        run: node bot/pros.mjs
+
+      - name: Commit if changed
+        run: |
+          if git diff --quiet -- data 2>/dev/null && [ -z "$(git status --porcelain data)" ]; then exit 0; fi
+          git config user.name "fantasy-prem-lab-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/pros.json
+          git commit -m "Refresh Pros page posts [skip ci]"
+          git pull --rebase origin main
+          git push origin HEAD:main

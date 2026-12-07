@@ -6,33 +6,13 @@
 // plus GH_SECRETS_PAT (passed in as GH_TOKEN), which lets this script save the new refresh
 // token X issues on every refresh. Without these it only reports what it would post (dry run).
 
-import { spawnSync } from 'node:child_process';
 import { readdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
-import { tokenRequest } from './x-oauth.mjs';
+import { refreshAccessToken, hasXSecrets } from './x-oauth.mjs';
 
 const QUEUE = new URL('./queue/', import.meta.url);
 const ENDPOINT = 'https://api.x.com/2/tweets';
-const { X_CLIENT_ID, X_CLIENT_SECRET, X_REFRESH_TOKEN, GH_TOKEN, GITHUB_REPOSITORY } = process.env;
-const live = Boolean(X_CLIENT_ID && X_CLIENT_SECRET && X_REFRESH_TOKEN && GH_TOKEN);
+const live = hasXSecrets();
 const MAX_PER_RUN = 2; // never burst; anything else waits for the next run
-
-// Swap the stored refresh token for an access token, and save the replacement refresh token
-// before doing anything else. If saving fails, stop: the old token no longer works.
-async function getAccessToken() {
-  const t = await tokenRequest(X_CLIENT_ID, X_CLIENT_SECRET, { grant_type: 'refresh_token', refresh_token: X_REFRESH_TOKEN });
-  console.log(`::add-mask::${t.access_token}`);
-  if (t.refresh_token) {
-    console.log(`::add-mask::${t.refresh_token}`);
-    const args = ['secret', 'set', 'X_REFRESH_TOKEN'];
-    if (GITHUB_REPOSITORY) args.push('--repo', GITHUB_REPOSITORY);
-    const r = spawnSync('gh', args, { input: t.refresh_token, encoding: 'utf8' });
-    if (r.status !== 0) {
-      throw new Error(`Couldn't save the new X refresh token (${(r.stderr || '').trim().slice(0, 200)}). ` +
-        'Check GH_SECRETS_PAT has "Secrets: read and write" on this repo, then run node bot/authorize.mjs again.');
-    }
-  }
-  return t.access_token;
-}
 
 async function postTweet(token, text) {
   const res = await fetch(ENDPOINT, {
@@ -49,7 +29,7 @@ async function postTweet(token, text) {
 if (process.argv.includes('--check')) {
   if (!live) { console.log('::error::Some X/GitHub secrets are missing.'); process.exit(1); }
   try {
-    const token = await getAccessToken();
+    const token = await refreshAccessToken();
     const res = await fetch('https://api.x.com/2/users/me', { headers: { Authorization: `Bearer ${token}` } });
     const body = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(`X API ${res.status}: ${JSON.stringify(body).slice(0, 200)}`);
@@ -82,7 +62,7 @@ if (due.length && !live) {
 } else if (due.length) {
   // Only refresh when there's something to post, so the token rotates as little as possible.
   let token;
-  try { token = await getAccessToken(); } catch (err) { console.log(`::error::${err.message}`); failed = true; }
+  try { token = await refreshAccessToken(); } catch (err) { console.log(`::error::${err.message}`); failed = true; }
   for (const { entry, t } of token ? due.slice(0, MAX_PER_RUN) : []) {
     try {
       t.posted_id = await postTweet(token, t.text);
