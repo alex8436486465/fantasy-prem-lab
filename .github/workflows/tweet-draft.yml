@@ -1,10 +1,11 @@
 name: Draft weekly tweets
 
-# Every 3 hours, check whether a batch of tweets is due for the next gameweek.
-# If so, draft it from live FPL data and open a pull request. Merging the PR approves the tweets.
+# Every hour, check whether a batch of tweets is due for the next gameweek.
+# If so, draft it from live FPL data and open a pull request.
+# Each PR merges itself 1-2 hours before its first tweet is due, unless you close it or label it "hold".
 on:
   schedule:
-    - cron: '17 */3 * * *'
+    - cron: '17 * * * *'
   workflow_dispatch:
     inputs:
       force:
@@ -69,3 +70,9 @@ jobs:
               }' $FILES
           } > body.md
           gh pr create --base main --head "$branch" --title "Tweets for GW${GW} (${BATCH})" --body-file body.md
+
+      - name: Merge tweet PRs that are due (unless closed or on hold)
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node bot/automerge.mjs
