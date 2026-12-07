@@ -45,6 +45,19 @@ async function postTweet(token, text) {
   return body.data.id;
 }
 
+// --check: prove the secrets work end to end (refresh, save the new token, ask X who we are). Posts nothing.
+if (process.argv.includes('--check')) {
+  if (!live) { console.log('::error::Some X/GitHub secrets are missing.'); process.exit(1); }
+  try {
+    const token = await getAccessToken();
+    const res = await fetch('https://api.x.com/2/users/me', { headers: { Authorization: `Bearer ${token}` } });
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(`X API ${res.status}: ${JSON.stringify(body).slice(0, 200)}`);
+    console.log(`Login works: posting as @${body.data.username}. New refresh token saved. Nothing was posted.`);
+  } catch (err) { console.log(`::error::${err.message}`); process.exit(1); }
+  process.exit(0);
+}
+
 if (!existsSync(QUEUE)) { console.log('No queue yet.'); process.exit(0); }
 if (!live) console.log('::notice::X secrets not set, so this is a dry run. Nothing will be posted.');
 

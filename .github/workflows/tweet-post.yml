@@ -9,6 +9,11 @@ on:
     branches: [main]
     paths: ['bot/queue/**']
   workflow_dispatch:
+    inputs:
+      check:
+        description: 'Only check the X login works (posts nothing)'
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -35,7 +40,7 @@ jobs:
           X_REFRESH_TOKEN: ${{ secrets.X_REFRESH_TOKEN }}
           # X issues a new refresh token on every refresh; this token lets the script save it.
           GH_TOKEN: ${{ secrets.GH_SECRETS_PAT }}
-        run: node bot/post.mjs
+        run: node bot/post.mjs ${{ inputs.check && '--check' || '' }}
 
       - name: Record what was posted
         if: always()
