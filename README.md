@@ -151,13 +151,12 @@ Two GitHub Actions workflows draft and post gameweek tweets from live FPL data. 
 
 | When (before the deadline) | Tweet |
 |---|---|
-| ~72 hours | Kindest fixture runs for the next five gameweeks |
 | ~48 hours | Price risers since the last deadline, with a link to the selling-prices guide |
-| ~20 hours | Injury watch: most-owned players FPL has flagged, with chance of playing |
+| ~20 hours | Transfer targets: fit, regular starters in form, ranked by their next three fixtures (one per club, two per position) |
 | ~5 hours | Captain shortlist |
 
 How it works:
-1. **`tweet-draft.yml`** runs every hour. When a batch is due (4 days before the deadline for fixtures and prices, 30 hours before for injuries and captains, so those use fresh news), `bot/draft.mjs` writes `bot/queue/gwN-early.json` or `gwN-late.json` and opens a pull request that shows every tweet.
+1. **`tweet-draft.yml`** runs every hour. When a batch is due (4 days before the deadline for price risers, 30 hours before for transfer targets and captains, so those use fresh injury news), `bot/draft.mjs` writes `bot/queue/gwN-early.json` or `gwN-late.json` and opens a pull request that shows every tweet.
 2. **`bot/automerge.mjs`** (in the same workflow) merges each tweet PR 1–2 hours before its first tweet is due. To stop a batch, **close the PR** or add the **`hold` label**. Edit the text in the PR before then if you like, or merge it yourself sooner.
 3. **`tweet-post.yml`** runs every 30 minutes and on merge. `bot/post.mjs` posts each approved tweet once its `post_at` time arrives, at most two per run, and records the tweet ID back in the file. Tweets that weren't approved before the deadline are marked expired and never posted.
 

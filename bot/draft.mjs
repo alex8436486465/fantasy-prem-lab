@@ -6,8 +6,8 @@
 //   node bot/draft.mjs --force    draft both batches for the next gameweek now
 //
 // Two batches per gameweek, so the time-sensitive tweets use fresh data:
-//   early (from 4 days before the deadline): fixture runs, price risers
-//   late  (from 30 hours before the deadline): injury watch, captain shortlist
+//   early (from 4 days before the deadline): price risers
+//   late  (from 30 hours before the deadline): transfer targets (uses fresh injury news), captain shortlist
 
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { tweetLength } from './tweet-length.mjs';
@@ -70,41 +70,35 @@ function fit(head, lines, tail, tags = []) {
 }
 
 // ---- tweet builders ---------------------------------------------------------------
-function fixtureRuns() {
-  const span = [gw, gw + 1, gw + 2, gw + 3, gw + 4];
-  const rows = boot.teams.map((t) => {
-    const g = span.flatMap((ev) => games(t.id, ev));
-    const blanks = span.filter((ev) => !games(t.id, ev).length).length;
-    const avg = g.length ? g.reduce((s, x) => s + x.fdr, 0) / g.length : 5;
-    return { t, avg: avg + blanks * 0.5, first: games(t.id, gw)[0] };
-  }).sort((a, b) => a.avg - b.avg).slice(0, 5);
-  const lines = rows.map((r, i) => `${i + 1}. ${r.t.name} – avg ${r.avg.toFixed(1)}${r.first ? `, starting v ${opp(r.first)}` : ''}`);
-  return fit(`Kindest fixture runs, GW${gw}–${gw + 4} 🟢`, lines, `Full ticker: ${SITE}/fixtures`, hashtags('#FPLFixtures'));
-}
-
 function priceRisers() {
   const up = players.filter((p) => p.cost_change_event > 0)
     .sort((a, b) => b.transfers_in_event - a.transfers_in_event).slice(0, 6);
   if (!up.length) return null;
   const lines = up.map((p) => `${p.web_name} (${teams.get(p.team).short_name}) £${(p.now_cost / 10).toFixed(1)}m ↑${(p.cost_change_event / 10).toFixed(1)}`);
-  return fit(`Price risers since the last deadline 📈`, lines, `You only keep half of a rise when you sell. Here's why: ${SITE}/guides/how-fpl-selling-prices-work`, hashtags('#FPLPriceChanges'));
+  return fit(`Who's gone up since the last deadline 📈`, lines, `Sell one later and you only keep half the rise: ${SITE}/guides/how-fpl-selling-prices-work`, hashtags('#FPLPriceChanges'));
 }
 
-function injuryWatch() {
-  const flagged = players.filter((p) => ['d', 'i', 's'].includes(p.status) && Number(p.selected_by_percent) >= 2)
-    .sort((a, b) => Number(b.selected_by_percent) - Number(a.selected_by_percent)).slice(0, 7);
-  if (!flagged.length) return null;
-  const lines = flagged.map((p) => {
-    const chance = p.status === 's' ? 'suspended' : p.chance_of_playing_next_round != null ? `${p.chance_of_playing_next_round}%` : 'doubt';
-    // "Thigh injury - Unknown return date" -> "thigh injury, return unknown"; never cut a word in half.
-    let note = (p.news || '').replace(/\s*-\s*\d+% chance of playing/i, '').replace(/\.$/, '')
-      .replace(/\s*-\s*Unknown return date/i, ', return unknown').replace(/\s+-\s+/g, ', ')
-      .replace(/, (Expected|Suspended|Loan)/g, (m, w) => ', ' + w.toLowerCase()).trim();
-    note = note.charAt(0).toLowerCase() + note.slice(1);
-    if (note.length > 40) note = note.slice(0, 40).replace(/[\s,]+\S*$/, '');
-    return `${p.web_name} (${teams.get(p.team).short_name}, ${Number(p.selected_by_percent).toFixed(0)}% owned): ${chance}${note && p.status !== 's' ? ` – ${note}` : ''}`;
-  });
-  return fit(`GW${gw} injury watch 🩹 Most-owned players flagged by FPL:`, lines, `Check press conferences before the deadline. ${SITE}/players`, hashtags('#FPLInjuries', '#TeamNews'));
+// Best players to bring in: fit (not flagged by FPL), playing regularly, in form, with kind fixtures.
+// Score = (form + points per game) / 2 x fixture ease over the next three gameweeks.
+// Doubles count twice, blanks count zero. One player per club and two per position, for a useful mix.
+function transferTargets() {
+  const span = [gw, gw + 1, gw + 2];
+  const fit_ = (p) => p.status === 'a' || (p.status === 'd' && (p.chance_of_playing_next_round ?? 0) >= 75);
+  const regular = (p) => p.minutes >= Math.max(1, gw - 1) * 90 * 0.5; // at least half the possible minutes
+  const scored = players.filter((p) => fit_(p) && regular(p) && games(p.team, gw).length).map((p) => {
+    const ease = span.reduce((s, ev) => s + games(p.team, ev).reduce((t, g) => t + (6 - g.fdr) / 3, 0), 0) / span.length;
+    return { p, score: ((Number(p.form) + Number(p.points_per_game)) / 2) * ease };
+  }).sort((a, b) => b.score - a.score);
+  const clubs = new Set(), perPos = {};
+  const picks = scored.filter(({ p }) => {
+    if (clubs.has(p.team) || (perPos[p.element_type] || 0) >= 2) return false;
+    clubs.add(p.team); perPos[p.element_type] = (perPos[p.element_type] || 0) + 1; return true;
+  }).slice(0, 6);
+  if (!picks.length) return null;
+  const run = (team) => span.map((ev) => games(team, ev).map((g) => teams.get(g.opp).short_name[g.home ? 'toUpperCase' : 'toLowerCase']()).join('+') || 'blank').join(' ');
+  const lines = picks.map(({ p }, i) => `${i + 1}. ${p.web_name} £${(p.now_cost / 10).toFixed(1)}m: ${run(p.team)}`);
+  return fit(`GW${gw} transfer targets 🎯`, lines,
+    `All fit and in form. Next 3 games shown, caps = home.\nPlan yours: ${SITE}/planner`, hashtags('#FPLTransfers'));
 }
 
 function captainShortlist() {
@@ -116,17 +110,16 @@ function captainShortlist() {
   }).filter((s) => s.g.length).sort((a, b) => b.score - a.score).slice(0, 3);
   if (!scored.length) return null;
   const lines = scored.map((s, i) => `${i + 1}. ${s.p.web_name} v ${s.g.map(opp).join(' & ')}`);
-  return fit(`GW${gw} captain shortlist ⭐`, lines, `Form + points per game, adjusted for fixture difficulty. Check team news first! ${SITE}`, hashtags('#FPLCaptain'));
+  return fit(`GW${gw} captain shortlist ⭐`, lines, `Picked on form and points per game, weighted for fixture difficulty. Wait for team news before you lock it in. ${SITE}`, hashtags('#FPLCaptain'));
 }
 
 // ---- batches ----------------------------------------------------------------------
 const BATCHES = {
   early: { opensAt: deadline - 96 * HOUR, tweets: [
-    { kind: 'fixtures', build: fixtureRuns, postAt: deadline - 72 * HOUR },
     { kind: 'prices', build: priceRisers, postAt: deadline - 48 * HOUR },
   ] },
   late: { opensAt: deadline - 30 * HOUR, tweets: [
-    { kind: 'injuries', build: injuryWatch, postAt: deadline - 20 * HOUR },
+    { kind: 'targets', build: transferTargets, postAt: deadline - 20 * HOUR },
     { kind: 'captain', build: captainShortlist, postAt: deadline - 5 * HOUR },
   ] },
 };
