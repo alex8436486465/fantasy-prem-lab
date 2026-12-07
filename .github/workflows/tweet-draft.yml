@@ -57,8 +57,8 @@ jobs:
           git push origin "$branch"
 
           {
-            echo "Drafted from live FPL data. **Merge to approve.** Each tweet posts at its \`post_at\` time (UTC)."
-            echo "Edit any text in this PR before merging, or close it to skip this batch."
+            echo "Drafted from live FPL data. **This PR merges itself 1-2 hours before the first tweet below is due.** Each tweet posts at its \`post_at\` time (UTC)."
+            echo "To stop it, close this PR or add the \`hold\` label. You can edit the text first, or merge it yourself sooner."
             echo
             node -e '
               for (const f of process.argv.slice(1)) {
