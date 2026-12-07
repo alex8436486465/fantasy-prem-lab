@@ -13,6 +13,7 @@
 
 import { createHash, randomBytes } from 'node:crypto';
 import { createServer } from 'node:http';
+import { existsSync } from 'node:fs';
 import { spawn, spawnSync } from 'node:child_process';
 import { createInterface } from 'node:readline';
 import { AUTHORIZE_URL, SCOPES, tokenRequest } from './x-oauth.mjs';
@@ -54,14 +55,22 @@ function askHidden(question) {
   });
 }
 
+// A terminal opened before the GitHub CLI was installed won't have it on PATH, so try its default folder too.
+const WIN_GH = 'C:\\Program Files\\GitHub CLI\\gh.exe';
+const GH = process.platform === 'win32' && spawnSync('gh', ['--version']).error && existsSync(WIN_GH) ? WIN_GH : 'gh';
+
 function setSecret(name, value) {
-  const r = spawnSync('gh', ['secret', 'set', name], { input: value, encoding: 'utf8' });
+  const r = spawnSync(GH, ['secret', 'set', name], { input: value, encoding: 'utf8' });
   if (r.status !== 0) throw new Error(`gh secret set ${name} failed: ${(r.stderr || '').trim()}`);
   console.log(`  ✓ saved ${name}`);
 }
 
-const gh = spawnSync('gh', ['repo', 'view', '--json', 'nameWithOwner', '-q', '.nameWithOwner'], { encoding: 'utf8' });
-if (gh.status !== 0) { console.error('Run this from the repo folder, with the GitHub CLI signed in (gh auth status).'); process.exit(1); }
+const gh = spawnSync(GH, ['repo', 'view', '--json', 'nameWithOwner', '-q', '.nameWithOwner'], { encoding: 'utf8' });
+if (gh.status !== 0) {
+  const why = gh.error?.code === 'ENOENT' ? "the GitHub CLI (gh) isn't installed or isn't on PATH" : (gh.stderr || '').trim();
+  console.error(`Couldn't read the repo with the GitHub CLI: ${why}\nRun this from the repo folder, with gh signed in (gh auth status).`);
+  process.exit(1);
+}
 console.log(`Repository: ${gh.stdout.trim()}\n`);
 
 const clientId = await ask('X Client ID: ');
