@@ -30,10 +30,11 @@ jobs:
 
       - name: Post due tweets
         env:
-          X_API_KEY: ${{ secrets.X_API_KEY }}
-          X_API_SECRET: ${{ secrets.X_API_SECRET }}
-          X_ACCESS_TOKEN: ${{ secrets.X_ACCESS_TOKEN }}
-          X_ACCESS_SECRET: ${{ secrets.X_ACCESS_SECRET }}
+          X_CLIENT_ID: ${{ secrets.X_CLIENT_ID }}
+          X_CLIENT_SECRET: ${{ secrets.X_CLIENT_SECRET }}
+          X_REFRESH_TOKEN: ${{ secrets.X_REFRESH_TOKEN }}
+          # X issues a new refresh token on every refresh; this token lets the script save it.
+          GH_TOKEN: ${{ secrets.GH_SECRETS_PAT }}
         run: node bot/post.mjs
 
       - name: Record what was posted

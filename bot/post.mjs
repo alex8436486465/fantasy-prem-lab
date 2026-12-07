@@ -1,41 +1,43 @@
 // Posts approved tweets from bot/queue/ when they're due, and records the result in the file.
 // Run by .github/workflows/tweet-post.yml. A tweet is approved once its file is merged into main.
 //
-// Needs four secrets from an X developer app with Read and Write permission:
-//   X_API_KEY, X_API_SECRET, X_ACCESS_TOKEN, X_ACCESS_SECRET
-// Without them it only reports what it would post (dry run).
+// Auth is OAuth 2.0 (user context). Repository secrets, set once by `node bot/authorize.mjs`:
+//   X_CLIENT_ID, X_CLIENT_SECRET, X_REFRESH_TOKEN
+// plus GH_SECRETS_PAT (passed in as GH_TOKEN), which lets this script save the new refresh
+// token X issues on every refresh. Without these it only reports what it would post (dry run).
 
-import { createHmac, randomBytes } from 'node:crypto';
+import { spawnSync } from 'node:child_process';
 import { readdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { tokenRequest } from './x-oauth.mjs';
 
 const QUEUE = new URL('./queue/', import.meta.url);
 const ENDPOINT = 'https://api.x.com/2/tweets';
-const { X_API_KEY, X_API_SECRET, X_ACCESS_TOKEN, X_ACCESS_SECRET } = process.env;
-const live = Boolean(X_API_KEY && X_API_SECRET && X_ACCESS_TOKEN && X_ACCESS_SECRET);
+const { X_CLIENT_ID, X_CLIENT_SECRET, X_REFRESH_TOKEN, GH_TOKEN, GITHUB_REPOSITORY } = process.env;
+const live = Boolean(X_CLIENT_ID && X_CLIENT_SECRET && X_REFRESH_TOKEN && GH_TOKEN);
 const MAX_PER_RUN = 2; // never burst; anything else waits for the next run
 
-const enc = (s) => encodeURIComponent(s).replace(/[!'()*]/g, (c) => '%' + c.charCodeAt(0).toString(16).toUpperCase());
-
-// OAuth 1.0a user-context signature. With a JSON body, only the oauth_* params are signed.
-function authHeader(method, url) {
-  const oauth = {
-    oauth_consumer_key: X_API_KEY,
-    oauth_nonce: randomBytes(16).toString('hex'),
-    oauth_signature_method: 'HMAC-SHA1',
-    oauth_timestamp: String(Math.floor(Date.now() / 1000)),
-    oauth_token: X_ACCESS_TOKEN,
-    oauth_version: '1.0',
-  };
-  const params = Object.keys(oauth).sort().map((k) => `${enc(k)}=${enc(oauth[k])}`).join('&');
-  const base = [method, enc(url), enc(params)].join('&');
-  oauth.oauth_signature = createHmac('sha1', `${enc(X_API_SECRET)}&${enc(X_ACCESS_SECRET)}`).update(base).digest('base64');
-  return 'OAuth ' + Object.keys(oauth).sort().map((k) => `${enc(k)}="${enc(oauth[k])}"`).join(', ');
+// Swap the stored refresh token for an access token, and save the replacement refresh token
+// before doing anything else. If saving fails, stop: the old token no longer works.
+async function getAccessToken() {
+  const t = await tokenRequest(X_CLIENT_ID, X_CLIENT_SECRET, { grant_type: 'refresh_token', refresh_token: X_REFRESH_TOKEN });
+  console.log(`::add-mask::${t.access_token}`);
+  if (t.refresh_token) {
+    console.log(`::add-mask::${t.refresh_token}`);
+    const args = ['secret', 'set', 'X_REFRESH_TOKEN'];
+    if (GITHUB_REPOSITORY) args.push('--repo', GITHUB_REPOSITORY);
+    const r = spawnSync('gh', args, { input: t.refresh_token, encoding: 'utf8' });
+    if (r.status !== 0) {
+      throw new Error(`Couldn't save the new X refresh token (${(r.stderr || '').trim().slice(0, 200)}). ` +
+        'Check GH_SECRETS_PAT has "Secrets: read and write" on this repo, then run node bot/authorize.mjs again.');
+    }
+  }
+  return t.access_token;
 }
 
-async function postTweet(text) {
+async function postTweet(token, text) {
   const res = await fetch(ENDPOINT, {
     method: 'POST',
-    headers: { Authorization: authHeader('POST', ENDPOINT), 'Content-Type': 'application/json' },
+    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({ text }),
   });
   const body = await res.json().catch(() => ({}));
@@ -44,32 +46,44 @@ async function postTweet(text) {
 }
 
 if (!existsSync(QUEUE)) { console.log('No queue yet.'); process.exit(0); }
-if (!live) console.log('::notice::X API secrets not set, so this is a dry run. Nothing will be posted.');
+if (!live) console.log('::notice::X secrets not set, so this is a dry run. Nothing will be posted.');
 
+// First pass: expire stale tweets and collect the ones due now.
 const now = Date.now();
-let posted = 0, failed = false;
+const files = [];
+const due = [];
 for (const name of readdirSync(QUEUE).filter((f) => f.endsWith('.json')).sort()) {
-  const file = new URL(name, QUEUE);
-  const doc = JSON.parse(readFileSync(file, 'utf8'));
-  let changed = false;
-  for (const t of doc.tweets) {
+  const entry = { name, file: new URL(name, QUEUE), changed: false };
+  entry.doc = JSON.parse(readFileSync(entry.file, 'utf8'));
+  files.push(entry);
+  for (const t of entry.doc.tweets) {
     if (t.posted_id || t.skipped) continue;
-    if (now >= Date.parse(t.expires_at)) { t.skipped = 'expired before it was approved or posted'; changed = true; continue; }
-    if (now < Date.parse(t.post_at)) continue;
-    if (!live) { console.log(`[dry run] ${name} ${t.kind}:\n${t.text}\n`); continue; }
-    if (posted >= MAX_PER_RUN) continue;
+    if (now >= Date.parse(t.expires_at)) { t.skipped = 'expired before it was approved or posted'; entry.changed = true; continue; }
+    if (now >= Date.parse(t.post_at)) due.push({ entry, t });
+  }
+}
+
+let posted = 0, failed = false;
+if (due.length && !live) {
+  for (const { entry, t } of due) console.log(`[dry run] ${entry.name} ${t.kind}:\n${t.text}\n`);
+} else if (due.length) {
+  // Only refresh when there's something to post, so the token rotates as little as possible.
+  let token;
+  try { token = await getAccessToken(); } catch (err) { console.log(`::error::${err.message}`); failed = true; }
+  for (const { entry, t } of token ? due.slice(0, MAX_PER_RUN) : []) {
     try {
-      t.posted_id = await postTweet(t.text);
+      t.posted_id = await postTweet(token, t.text);
       t.posted_at = new Date().toISOString();
-      console.log(`Posted ${name} ${t.kind}: https://x.com/i/status/${t.posted_id}`);
-      posted++; changed = true;
+      console.log(`Posted ${entry.name} ${t.kind}: https://x.com/i/status/${t.posted_id}`);
+      posted++; entry.changed = true;
     } catch (err) {
-      console.log(`::error::${name} ${t.kind}: ${err.message}`);
+      console.log(`::error::${entry.name} ${t.kind}: ${err.message}`);
       failed = true;
-      if (/\b(401|403)\b/.test(err.message)) break; // bad keys or permissions: stop, don't hammer the API
+      if (/\b(401|403)\b/.test(err.message)) break; // bad token or permissions: stop, don't hammer the API
     }
   }
-  if (changed) writeFileSync(file, JSON.stringify(doc, null, 2) + '\n');
 }
+
+for (const e of files) if (e.changed) writeFileSync(e.file, JSON.stringify(e.doc, null, 2) + '\n');
 console.log(`Done: ${posted} posted.`);
 if (failed) process.exitCode = 1;

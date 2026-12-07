@@ -169,10 +169,19 @@ node bot/draft.mjs --print
 
 ### One-time setup
 
-1. **X developer app.** At https://developer.x.com, sign in as @FantasyPremLab, create a project and app, set **App permissions → Read and write**, then generate the **API Key and Secret** and the **Access Token and Secret**. Generate the access token *after* setting read and write, or it will be read-only. Check the current pricing and posting limits there. Four to five tweets a week is very low volume.
-2. **GitHub secrets.** In the repo, go to **Settings → Secrets and variables → Actions → New repository secret** and add `X_API_KEY`, `X_API_SECRET`, `X_ACCESS_TOKEN` and `X_ACCESS_SECRET`. Until they're set, the poster only does dry runs.
-3. **Label the account as automated.** On X, go to **Settings → Your account → Account information → Automation** and link @FantasyPremLab to your personal account. X's rules require this for bots.
-4. **Notifications.** Watch the repo, or keep GitHub's email notifications on, so you see each "Tweets for GWN" PR.
+The bot posts with **OAuth 2.0**. X apps created from December 2026 can't use OAuth 1.0a, so the old API key/access token pairs don't apply.
+
+1. **X developer app.** At https://developer.x.com, signed in as @FantasyPremLab, open the app's **User authentication settings** and set:
+   - App permissions: **Read and write**
+   - Type of App: **Web App, Automated App or Bot**
+   - Callback URI: `http://127.0.0.1:3000/callback`
+   - Website URL: `https://fantasypremlab.co.uk`
+
+   Save, then copy the **OAuth 2.0 Client ID and Client Secret** from **Keys and tokens**. Check the current pricing and posting limits there. Four to five tweets a week is very low volume.
+2. **A GitHub token that can update secrets.** X hands out a new refresh token every time the bot uses one, and the bot has to save it. At https://github.com/settings/personal-access-tokens/new, create a fine-grained token with access to **only this repository** and the permission **Secrets: Read and write**. Note its expiry date. When it expires, make a new one and run step 3 again.
+3. **Connect the account.** From the repo folder, run `node bot/authorize.mjs`. It asks for the Client ID, Client Secret and GitHub token without showing them, opens X for you to approve the app as @FantasyPremLab, and saves `X_CLIENT_ID`, `X_CLIENT_SECRET`, `X_REFRESH_TOKEN` and `GH_SECRETS_PAT` as repository secrets. Until they're set, the poster only does dry runs. If a posting run ever fails with `invalid_grant`, run this again.
+4. **Label the account as automated.** On X, go to **Settings → Your account → Account information → Automation** and link @FantasyPremLab to your personal account. X's rules require this for bots.
+5. **Notifications.** Watch the repo, or keep GitHub's email notifications on, so you see each "Tweets for GWN" PR.
 
 ## Important: legal and branding
 
