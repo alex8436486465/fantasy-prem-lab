@@ -1,0 +1,71 @@
+name: Draft weekly tweets
+
+# Every 3 hours, check whether a batch of tweets is due for the next gameweek.
+# If so, draft it from live FPL data and open a pull request. Merging the PR approves the tweets.
+on:
+  schedule:
+    - cron: '17 */3 * * *'
+  workflow_dispatch:
+    inputs:
+      force:
+        description: 'Draft both batches for the next gameweek now'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: tweet-draft
+  cancel-in-progress: false
+
+jobs:
+  draft:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Draft tweets
+        id: draft
+        run: node bot/draft.mjs ${{ inputs.force && '--force' || '' }}
+
+      - name: Open a pull request for approval
+        if: steps.draft.outputs.files != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          FILES: ${{ steps.draft.outputs.files }}
+          GW: ${{ steps.draft.outputs.gameweek }}
+          BATCH: ${{ steps.draft.outputs.batch }}
+        run: |
+          set -e
+          branch="tweets/gw${GW}-${BATCH}"
+          # One PR per batch: skip if one exists, whether open (waiting for you) or closed (you skipped it).
+          if [ -n "$(gh pr list --head "$branch" --state all --json number --jq '.[0].number')" ]; then
+            echo "A PR for $branch already exists. Nothing to do."; exit 0
+          fi
+          git push origin --delete "$branch" 2>/dev/null || true
+          git config user.name "fantasy-prem-lab-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$branch"
+          git add $FILES
+          git commit -m "Tweets for GW${GW} (${BATCH})"
+          git push origin "$branch"
+
+          {
+            echo "Drafted from live FPL data. **Merge to approve.** Each tweet posts at its \`post_at\` time (UTC)."
+            echo "Edit any text in this PR before merging, or close it to skip this batch."
+            echo
+            node -e '
+              for (const f of process.argv.slice(1)) {
+                const d = require("./" + f);
+                for (const t of d.tweets) {
+                  console.log(`### ${t.kind} · posts ${t.post_at} · ${t.length}/280`);
+                  console.log("```"); console.log(t.text); console.log("```"); console.log();
+                }
+              }' $FILES
+          } > body.md
+          gh pr create --base main --head "$branch" --title "Tweets for GW${GW} (${BATCH})" --body-file body.md

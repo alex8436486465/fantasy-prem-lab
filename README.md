@@ -145,6 +145,35 @@ AdSense won't approve a `*.azurestaticapps.net` address, so buy a domain (about 
 
 **Be realistic:** display ads pay roughly £1–£5 per 1,000 page views in the UK. Traffic is what earns money. The fastest way to get it is sharing your tools in FPL communities (Reddit r/FantasyPL, X/Twitter FPL accounts, Discord servers) every gameweek, and making pages people bookmark, like the fixture ticker and the team analyser.
 
+## Tweet bot (@FantasyPremLab)
+
+Two GitHub Actions workflows draft and post gameweek tweets from live FPL data. **Nothing is posted without your approval.**
+
+| When (before the deadline) | Tweet |
+|---|---|
+| ~72 hours | Kindest fixture runs for the next five gameweeks |
+| ~48 hours | Price risers since the last deadline, with a link to the selling-prices guide |
+| ~20 hours | Injury watch: most-owned players FPL has flagged, with chance of playing |
+| ~5 hours | Captain shortlist |
+
+How it works:
+1. **`tweet-draft.yml`** runs every 3 hours. When a batch is due (4 days before the deadline for fixtures and prices, 30 hours before for injuries and captains, so those use fresh news), `bot/draft.mjs` writes `bot/queue/gwN-early.json` or `gwN-late.json` and opens a pull request that shows every tweet.
+2. **You approve by merging** the PR. Edit the text in the PR first if you like, or close it to skip that batch.
+3. **`tweet-post.yml`** runs every 30 minutes and on merge. `bot/post.mjs` posts each approved tweet once its `post_at` time arrives, at most two per run, and records the tweet ID back in the file. Tweets that weren't approved before the deadline are marked expired and never posted.
+
+Preview what the bot would write right now:
+
+```powershell
+node bot/draft.mjs --print
+```
+
+### One-time setup
+
+1. **X developer app.** At https://developer.x.com, sign in as @FantasyPremLab, create a project and app, set **App permissions → Read and write**, then generate the **API Key and Secret** and the **Access Token and Secret**. Generate the access token *after* setting read and write, or it will be read-only. Check the current pricing and posting limits there. Four to five tweets a week is very low volume.
+2. **GitHub secrets.** In the repo, go to **Settings → Secrets and variables → Actions → New repository secret** and add `X_API_KEY`, `X_API_SECRET`, `X_ACCESS_TOKEN` and `X_ACCESS_SECRET`. Until they're set, the poster only does dry runs.
+3. **Label the account as automated.** On X, go to **Settings → Your account → Account information → Automation** and link @FantasyPremLab to your personal account. X's rules require this for bots.
+4. **Notifications.** Watch the repo, or keep GitHub's email notifications on, so you see each "Tweets for GWN" PR.
+
 ## Important: legal and branding
 
 - **Data:** the site uses the unofficial public FPL API. The data belongs to the Premier League. Many fan sites use it, but commercial use isn't explicitly licensed. Keep the "not affiliated" disclaimer, don't present the site as official, and keep request volume low (the cache does this).
