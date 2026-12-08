@@ -1,0 +1,15 @@
+{
+  "gameweek": 15,
+  "batch": "early",
+  "deadline": "2026-12-12T13:30:00.000Z",
+  "drafted_at": "2026-12-08T22:24:32.341Z",
+  "tweets": [
+    {
+      "kind": "prices",
+      "text": "Who's gone up since the last deadline 📈\n\nBarnes (NEW) £6.4m ↑0.1\nCalvert-Lewin (LEE) £6.3m ↑0.1\nWirtz (LIV) £8.0m ↑0.1\nGibbs-White (NFO) £8.0m ↑0.1\nRudoni (COV) £5.1m ↑0.1\n\nSell one later and you only keep half the rise: https://fantasypremlab.co.uk/guides/how-fpl-selling-prices-work\n\n#FPL #GW15 #FPLPriceChanges",
+      "post_at": "2026-12-10T13:30:00.000Z",
+      "expires_at": "2026-12-12T13:30:00.000Z",
+      "length": 279
+    }
+  ]
+}
